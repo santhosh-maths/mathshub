@@ -115,140 +115,321 @@ $upcoming_bookings = $conn->query($sql);
 <html>
 <head>
     <title>Faculty Dashboard - Lecture Hall Booking</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary-color: #4e73df;
-            --secondary-color: #858796;
-            --success-color: #1cc88a;
-            --info-color: #36b9cc;
-            --warning-color: #f6c23e;
-            --danger-color: #e74a3b;
-            --light-color: #f8f9fc;
-            --dark-color: #5a5c69;
+            --primary-color: #3157d5;
+            --primary-dark: #233fa3;
+            --ink: #17233c;
+            --muted: #71809a;
+            --line: #e8edf5;
+            --surface: #ffffff;
+            --page: #f4f7fc;
         }
-        
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            background-color: #f0f5ff;
-            font-family: 'Nunito', sans-serif;
+            background: var(--page);
+            color: var(--ink);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
         }
-        
+
         .navbar-custom {
-            background: linear-gradient(135deg, var(--primary-color), #224abe);
-            padding: 15px 0;
+            background:
+                radial-gradient(circle at 82% 10%, rgba(116, 164, 255, .36), transparent 28%),
+                linear-gradient(120deg, #172b62, #3157d5 72%, #426ee8);
             color: white;
-            border-radius: 0 0 10px 10px;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            margin-bottom: 20px;
+            padding: 24px 0 46px;
+            box-shadow: 0 12px 30px rgba(31, 57, 123, .16);
         }
-        
-        .card {
+
+        .brand-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 46px;
+            height: 46px;
+            margin-right: 13px;
+            border: 1px solid rgba(255, 255, 255, .24);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, .13);
+            font-size: 1.15rem;
+        }
+
+        .navbar-custom h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: -.02em;
+        }
+
+        .navbar-custom p,
+        .navbar-custom small {
+            color: rgba(255, 255, 255, .76);
+        }
+
+        .profile-mark {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .18);
+            font-size: 1.1rem;
+        }
+
+        .navbar-custom .btn {
             border-radius: 10px;
-            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
-            margin-bottom: 25px;
-            border: none;
-        }
-        
-        .card-header {
-            background: linear-gradient(to right, var(--primary-color), #6889FF);
-            color: white;
-            font-weight: bold;
-            border-radius: 10px 10px 0 0 !important;
-            padding: 15px 20px;
-        }
-        
-        .btn-primary {
-            background: linear-gradient(to right, var(--primary-color), #6889FF);
-            border: none;
-            box-shadow: 0 2px 4px rgba(78, 115, 223, 0.3);
-        }
-        
-        .btn-primary:hover {
-            background: linear-gradient(to right, #4262c5, #5070e6);
-            transform: translateY(-1px);
-        }
-        
-        .form-control, .form-select {
-            border-radius: 8px;
-            border: 1px solid #d1d3e2;
-            padding: 10px 15px;
-        }
-        
-        .form-control:focus, .form-select:focus {
-            border-color: var(--primary-color);
-            box-shadow: 0 0 0 0.25rem rgba(78, 115, 223, 0.25);
-        }
-        
-        .table {
-            border-radius: 8px;
-            overflow: hidden;
-        }
-        
-        .badge {
-            padding: 6px 12px;
-            border-radius: 30px;
+            padding: 9px 14px;
             font-weight: 600;
         }
-        
-        .pagination .page-link {
-            color: white;
-            border-radius: 5px;
-            margin: 0 2px;
+
+        .dashboard-content {
+            max-width: 1240px;
+            margin-top: -22px;
+            position: relative;
         }
-        
+
+        .card {
+            overflow: hidden;
+            border-radius: 16px;
+            background: var(--surface);
+            box-shadow: 0 8px 26px rgba(33, 54, 91, .06);
+            margin-bottom: 22px;
+            border: none;
+        }
+
+        .card-header {
+            background: var(--surface);
+            color: var(--ink);
+            font-size: 1rem;
+            font-weight: 700;
+            border-bottom: 1px solid var(--line);
+            padding: 19px 22px;
+        }
+
+        .card-header > i,
+        .card-header div > i {
+            color: var(--primary-color);
+        }
+
+        .card-body {
+            padding: 22px;
+        }
+
+        .form-label,
+        form label {
+            color: #46536b;
+            font-size: .88rem;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(115deg, var(--primary-color), #4773e8);
+            border: none;
+            border-radius: 10px;
+            padding: 11px 18px;
+            font-weight: 600;
+            box-shadow: 0 5px 12px rgba(49, 87, 213, .19);
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(115deg, var(--primary-dark), var(--primary-color));
+            box-shadow: 0 7px 16px rgba(49, 87, 213, .25);
+            transform: translateY(-1px);
+        }
+
+        .form-control,
+        .form-select {
+            min-height: 44px;
+            border-radius: 9px;
+            border: 1px solid #dce3ee;
+            padding: 10px 12px;
+            color: var(--ink);
+            background-color: #fff;
+        }
+
+        textarea.form-control {
+            min-height: 96px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(49, 87, 213, .12);
+        }
+
+        .form-control::placeholder {
+            color: #9aa5b7;
+        }
+
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--line);
+            background: #f6f8fc;
+            color: #58667d;
+            font-size: .78rem;
+            font-weight: 700;
+            letter-spacing: .035em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 14px;
+            border-color: #edf1f6;
+            color: #46536b;
+            font-size: .9rem;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .table-hover tbody tr:hover {
+            background-color: #f8faff;
+        }
+
+        .badge {
+            padding: 7px 10px;
+            border-radius: 30px;
+            font-size: .76rem;
+            font-weight: 700;
+        }
+
+        .badge.bg-success {
+            background-color: #e6f7ef !important;
+            color: #16834f;
+        }
+
+        .badge.bg-danger {
+            background-color: #fff0ef !important;
+            color: #c6463d;
+        }
+
+        .badge.bg-warning {
+            background-color: #fff5dc !important;
+            color: #946200;
+        }
+
+        .table-dark th {
+            background: #f6f8fc;
+            color: #58667d;
+        }
+
+        .table-secondary th {
+            background: #f6f8fc;
+            color: #58667d;
+        }
+
+        .pagination .page-link {
+            margin: 0 3px;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            color: var(--primary-color);
+            font-size: .88rem;
+        }
+
+        .pagination {
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+
         .pagination .active .page-link {
             background-color: var(--primary-color);
             border-color: var(--primary-color);
+            color: #fff;
         }
-        
-        .icon-card {
-            display: inline-block;
-            width: 40px;
-            height: 40px;
-            background-color: rgba(78, 115, 223, 0.1);
-            border-radius: 8px;
-            text-align: center;
-            line-height: 40px;
-            margin-right: 10px;
-            color: var(--primary-color);
+
+        .pagination .page-link:hover {
+            background: #edf2ff;
+            color: var(--primary-dark);
         }
-        
-        .table thead th {
-            background-color: #eaecf4;
-            color: #5a5c69;
-            font-weight: 700;
-            border-top: none;
-        }
-        
-        .highlight-row {
-            background-color: #f8f9fc;
-        }
-        
-        .highlight-row:hover {
-            background-color: #eaecf4;
-            transition: all 0.2s;
-        }
-        
+
         .alert {
-            border-radius: 8px;
-            border-left: 4px solid;
+            border: 0;
+            border-radius: 10px;
+            padding: 13px 15px;
         }
-        
-        .alert-info {
-            border-left-color: var(--info-color);
+
+        .highlight-row {
+            background-color: #fff;
         }
-        
-        .alert-success {
-            border-left-color: var(--success-color);
+
+        .input-group-text {
+            border-color: #dce3ee;
+            background: #f6f8fc;
+            color: var(--muted);
         }
-        
-        .alert-warning {
-            border-left-color: var(--warning-color);
+
+        footer {
+            margin-top: 28px !important;
+            border-top: 1px solid var(--line);
+            background: transparent !important;
         }
-        
-        .alert-danger {
-            border-left-color: var(--danger-color);
+
+        footer p {
+            color: var(--muted) !important;
+            font-size: .85rem;
+        }
+
+        @media (max-width: 767.98px) {
+            .navbar-custom {
+                padding: 18px 0 40px;
+            }
+
+            .navbar-custom .container > .d-flex {
+                align-items: flex-start !important;
+                gap: 18px;
+            }
+
+            .navbar-custom .d-flex.align-items-center {
+                flex-wrap: wrap;
+                justify-content: flex-end;
+                gap: 8px;
+            }
+
+            .navbar-custom .me-3 {
+                margin-right: 0 !important;
+            }
+
+            .dashboard-content {
+                padding-left: 14px;
+                padding-right: 14px;
+            }
+
+            .card-header,
+            .card-body {
+                padding: 16px;
+            }
+
+            .card-header.justify-content-between {
+                align-items: flex-start !important;
+                flex-direction: column;
+                gap: 14px;
+            }
+
+            .card-header form,
+            .card-header .input-group {
+                width: 100%;
+            }
+
+            .table-responsive {
+                margin: 0 -4px;
+            }
         }
     </style>
 </head>
@@ -257,12 +438,18 @@ $upcoming_bookings = $conn->query($sql);
     <div class="container">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <h3 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Faculty Portal</h3>
-                <p class="mb-0">Lecture Hall Booking System</p>
+                <div class="d-flex align-items-center">
+                    <span class="brand-mark"><i class="fas fa-graduation-cap"></i></span>
+                    <div>
+                        <h3 class="mb-1">Faculty Portal</h3>
+                        <p class="mb-0">Lecture Hall Booking System</p>
+                    </div>
+                </div>
             </div>
             <div class="d-flex align-items-center">
+                <span class="profile-mark me-3"><i class="fas fa-user"></i></span>
                 <div class="me-3 text-end">
-                    <h5 class="mb-0">Welcome, <?= $_SESSION['user_name'] ?></h5>
+                    <h5 class="mb-1">Welcome, <?= $_SESSION['user_name'] ?></h5>
                     <small>Faculty Member</small>
                 </div>
                 <a href="logout.php" class="btn btn-light btn-sm">
@@ -273,7 +460,7 @@ $upcoming_bookings = $conn->query($sql);
     </div>
 </div>
 
-<div class="container py-3">
+<main class="container dashboard-content py-3">
     <div class="card shadow">
         <div class="card-header d-flex align-items-center">
             <i class="fas fa-calendar-plus fa-lg me-2"></i> Book a Lecture Hall
@@ -303,7 +490,7 @@ $upcoming_bookings = $conn->query($sql);
 
             <form method="POST" class="row g-3">
                 <div class="col-md-4">
-                    <label><i class="fas fa-building me-1"></i> Lecture Hall</label>
+                    <label class="form-label"><i class="fas fa-building me-1"></i> Lecture Hall</label>
                     <select name="hall_id" class="form-select" required>
                         <option value="">Select Hall</option>
                         <?php while ($row = $halls->fetch_assoc()): ?>
@@ -312,35 +499,35 @@ $upcoming_bookings = $conn->query($sql);
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label><i class="fas fa-calendar me-1"></i> From Date</label>
+                    <label class="form-label"><i class="fas fa-calendar me-1"></i> From Date</label>
                     <input type="date" name="from_date" class="form-control" min="<?= $current_date ?>" max="<?= $max_date ?>" required>
                 </div>
                 <div class="col-md-4">
-                    <label><i class="fas fa-calendar-check me-1"></i> To Date</label>
+                    <label class="form-label"><i class="fas fa-calendar-check me-1"></i> To Date</label>
                     <input type="date" name="to_date" class="form-control" min="<?= $current_date ?>" max="<?= $max_date ?>" required>
                 </div>
                 <div class="col-md-4">
-                    <label><i class="fas fa-clock me-1"></i> From Time</label>
+                    <label class="form-label"><i class="fas fa-clock me-1"></i> From Time</label>
                     <input type="time" name="from_time" class="form-control" required>
                 </div>
                 <div class="col-md-4">
-                    <label><i class="fas fa-hourglass-end me-1"></i> To Time</label>
+                    <label class="form-label"><i class="fas fa-hourglass-end me-1"></i> To Time</label>
                     <input type="time" name="to_time" class="form-control" required>
                 </div>
                  <div class="col-md-4">
-                <label><i class="fas fa-phone me-1"></i> Contact Number</label>
+                <label class="form-label"><i class="fas fa-phone me-1"></i> Contact Number</label>
                 <input type="tel" name="contact_number" class="form-control" pattern="[0-9]{10}" placeholder="10-digit mobile number">
             </div>
             <div class="col-md-4">
-                <label><i class="fas fa-envelope me-1"></i> Email</label>
+                <label class="form-label"><i class="fas fa-envelope me-1"></i> Email</label>
                 <input type="email" name="email" class="form-control" placeholder="Contact email for this booking">
             </div>
                 <div class="col-md-8">
-                    <label><i class="fas fa-tasks me-1"></i> Purpose</label>
+                    <label class="form-label"><i class="fas fa-tasks me-1"></i> Purpose</label>
                     <input type="text" name="purpose" class="form-control" required placeholder="Purpose for booking">
                 </div>
                 <div class="col-md-12">
-                    <label><i class="fas fa-comment-alt me-1"></i> Remarks</label>
+                    <label class="form-label"><i class="fas fa-comment-alt me-1"></i> Remarks</label>
                     <textarea name="remarks" class="form-control" placeholder="Optional remarks"></textarea>
                 </div>
                 <div class="col-md-12">
@@ -357,8 +544,9 @@ $upcoming_bookings = $conn->query($sql);
             <i class="fas fa-history fa-lg me-2"></i> Your Booking History
         </div>
         <div class="card-body">
+            <div class="table-responsive">
             <table class="table table-hover">
-                <thead class="table-dark">
+                <thead class="table-light">
                     <tr>
                         <th><i class="fas fa-building me-1"></i> Hall</th>
                         <th><i class="fas fa-calendar-alt me-1"></i> Date</th>
@@ -387,6 +575,7 @@ $upcoming_bookings = $conn->query($sql);
                     <?php endwhile; ?>
                 </tbody>
             </table>
+            </div>
             <nav><ul class="pagination">
                 <?php for ($i = 1; $i <= $total_history_pages; $i++): ?>
                     <li class="page-item <?= ($history_page == $i) ? 'active' : '' ?>">
@@ -415,8 +604,9 @@ $upcoming_bookings = $conn->query($sql);
             </form>
         </div>
         <div class="card-body">
+            <div class="table-responsive">
             <table class="table table-bordered table-striped table-hover">
-                <thead class="table-secondary">
+                <thead class="table-light">
                     <tr>
                         <th><i class="fas fa-user me-1"></i> Faculty</th>
                         <th><i class="fas fa-building me-1"></i> Hall</th>
@@ -447,6 +637,7 @@ $upcoming_bookings = $conn->query($sql);
                     <?php endwhile; ?>
                 </tbody>
             </table>
+            </div>
             <nav><ul class="pagination">
                 <?php for ($i = 1; $i <= $total_all_pages; $i++): ?>
                     <li class="page-item <?= ($all_page == $i) ? 'active' : '' ?>">
@@ -456,7 +647,7 @@ $upcoming_bookings = $conn->query($sql);
             </ul></nav>
         </div>
     </div>
-</div>
+</main>
 
 <footer class="bg-white text-center py-3 mt-3">
     <div class="container">
